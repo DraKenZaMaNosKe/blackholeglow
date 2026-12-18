@@ -6,7 +6,9 @@ REM =========================================================================
 
 setlocal enabledelayedexpansion
 
-set "ADB=C:\Users\eduar\AppData\Local\Android\Sdk\platform-tools\adb.exe"
+title Blackhole Grabacion (silencioso)
+set "ADB=C:\Users\lalo\AppData\Local\Android\Sdk\platform-tools\adb.exe"
+set "PATH=C:\Users\lalo\AppData\Local\Android\Sdk\platform-tools;%PATH%"
 set "IMG_DIR=D:\img"
 
 REM Generar timestamp
@@ -16,8 +18,8 @@ set TIMESTAMP=%datetime:~0,8%_%datetime:~8,6%
 echo [96m🎥 Grabacion de Video - Black Hole Glow[0m
 echo.
 
-REM Verificar dispositivo
-"%ADB%" devices | findstr /r "device$" >nul
+REM Verificar dispositivo (oculto)
+powershell -NoProfile -WindowStyle Hidden -Command "& { & '%ADB%' devices }" | findstr /r "device$" >nul
 if errorlevel 1 (
     echo [91mERROR: Sin dispositivo conectado[0m
     pause
@@ -39,16 +41,16 @@ echo [93m🔴 Grabando %DURACION% segundos...[0m
 echo [93m(La app debe estar abierta en el celular)[0m
 echo.
 
-REM Iniciar grabación
-"%ADB%" shell screenrecord --time-limit %DURACION% /sdcard/blackhole_recording.mp4
+REM Iniciar grabación (oculto)
+powershell -NoProfile -WindowStyle Hidden -Command "& { & '%ADB%' shell screenrecord --time-limit %DURACION% /sdcard/blackhole_recording.mp4 }"
 
 echo [93m⏹️  Grabacion completada, descargando...[0m
 
-REM Descargar video
-"%ADB%" pull /sdcard/blackhole_recording.mp4 "%IMG_DIR%\blackhole_%TIMESTAMP%.mp4"
+REM Descargar video (oculto)
+powershell -NoProfile -WindowStyle Hidden -Command "& { & '%ADB%' pull /sdcard/blackhole_recording.mp4 '%IMG_DIR%\blackhole_%TIMESTAMP%.mp4' }"
 
-REM Limpiar del celular
-"%ADB%" shell rm /sdcard/blackhole_recording.mp4
+REM Limpiar del celular (oculto)
+powershell -NoProfile -WindowStyle Hidden -Command "& { & '%ADB%' shell rm /sdcard/blackhole_recording.mp4 }"
 
 echo [92m✓ Video guardado en: D:\img\blackhole_%TIMESTAMP%.mp4[0m
 echo.

@@ -14,8 +14,10 @@ REM =========================================================================
 
 setlocal enabledelayedexpansion
 
+title Blackhole Captura (silencioso)
 REM Configuración de rutas
-set "ADB=C:\Users\eduar\AppData\Local\Android\Sdk\platform-tools\adb.exe"
+set "ADB=C:\Users\lalo\AppData\Local\Android\Sdk\platform-tools\adb.exe"
+set "PATH=C:\Users\lalo\AppData\Local\Android\Sdk\platform-tools;%PATH%"
 set "APK_PATH=%~dp0app\build\outputs\apk\debug\app-debug.apk"
 set "IMG_DIR=D:\img"
 set "PACKAGE=com.secret.blackholeglow"
@@ -33,9 +35,9 @@ if not exist "%IMG_DIR%" (
     mkdir "%IMG_DIR%"
 )
 
-REM Verificar conexión ADB
+REM Verificar conexión ADB (oculto)
 echo [93m[1/6] Verificando dispositivo...[0m
-"%ADB%" devices | findstr /r "device$" >nul
+powershell -NoProfile -WindowStyle Hidden -Command "& { & '%ADB%' devices }" | findstr /r "device$" >nul
 if errorlevel 1 (
     echo [91m[ERROR] No hay dispositivo conectado via ADB[0m
     echo [91mConecta tu celular con USB debugging habilitado[0m
@@ -51,9 +53,9 @@ if not exist "%APK_PATH%" (
     goto :skip_install
 )
 
-REM Instalar APK actualizado
+REM Instalar APK actualizado (oculto)
 echo [93m[2/6] Instalando APK actualizado...[0m
-"%ADB%" install -r "%APK_PATH%"
+powershell -NoProfile -WindowStyle Hidden -Command "& { & '%ADB%' install -r '%APK_PATH%' }"
 if errorlevel 1 (
     echo [91m[ERROR] Fallo la instalacion[0m
     pause
@@ -64,9 +66,9 @@ echo.
 
 :skip_install
 
-REM Lanzar la app
-echo [93m[3/6] Lanzando Black Hole Glow...[0m
-"%ADB%" shell am start -n %ACTIVITY%
+REM Lanzar la app (oculto)
+echo [93m[3/6] Lanzando Black Hole Glow...[0m]
+powershell -NoProfile -WindowStyle Hidden -Command "& { & '%ADB%' shell am start -n %ACTIVITY% }"
 timeout /t 3 /nobreak >nul
 echo [92m[OK] App ejecutandose[0m
 echo.
@@ -92,14 +94,14 @@ REM Tomar capturas en loop
 for /l %%i in (1,1,%NUM_CAPTURAS%) do (
     echo [96m  Captura %%i de %NUM_CAPTURAS%...[0m
 
-    REM Capturar en el celular
-    "%ADB%" shell screencap -p /sdcard/screenshot_%%i.png
+    REM Capturar en el celular (oculto)
+    powershell -NoProfile -WindowStyle Hidden -Command "& { & '%ADB%' shell screencap -p /sdcard/screenshot_%%i.png }"
 
-    REM Descargar a PC con timestamp
-    "%ADB%" pull /sdcard/screenshot_%%i.png "%IMG_DIR%\blackhole_%TIMESTAMP%_%%i.png"
+    REM Descargar a PC con timestamp (oculto)
+    powershell -NoProfile -WindowStyle Hidden -Command "& { & '%ADB%' pull /sdcard/screenshot_%%i.png '%IMG_DIR%\blackhole_%TIMESTAMP%_%%i.png' }"
 
-    REM Limpiar del celular
-    "%ADB%" shell rm /sdcard/screenshot_%%i.png
+    REM Limpiar del celular (oculto)
+    powershell -NoProfile -WindowStyle Hidden -Command "& { & '%ADB%' shell rm /sdcard/screenshot_%%i.png }"
 
     REM Esperar 2 segundos antes de la siguiente (si no es la última)
     if %%i LSS %NUM_CAPTURAS% (

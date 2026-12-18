@@ -324,8 +324,9 @@ public class MediaCodecVideoRenderer {
         boolean inputDone = false;
         long startTime = System.nanoTime();
 
-        // Loop continuo hasta que isRunning = false
-        while (isRunning) {
+        // Loop continuo hasta que isRunning = false o decoder liberado externamente
+        while (isRunning && decoder != null && extractor != null) {
+            try {
             // Enviar datos al decoder
             if (!inputDone) {
                 int inputIndex = decoder.dequeueInputBuffer(5000);
@@ -376,6 +377,11 @@ public class MediaCodecVideoRenderer {
                     inputDone = false;  // Reset para recibir nuevos datos
                     startTime = System.nanoTime();  // Reset timing
                 }
+            }
+            } catch (IllegalStateException e) {
+                // Decoder was released externally (by release() on main thread)
+                Log.d(TAG, "🛑 Decoder released externally, exiting decode loop");
+                break;
             }
         }
     }
@@ -610,16 +616,22 @@ public class MediaCodecVideoRenderer {
         isInitialized = false;
         isRunning = false;
 
-        // Detener thread
+        // 🔧 FIX: Release decoder FIRST while thread can still see it,
+        // then stop/release will unblock any dequeueInputBuffer/dequeueOutputBuffer calls
+        // that are keeping the thread alive
+        releaseDecoder();
+
+        // Now stop thread (should exit quickly since decoder is gone)
         if (decoderThread != null) {
             decoderThread.interrupt();
             try {
-                decoderThread.join(1000);
+                decoderThread.join(3000);
             } catch (InterruptedException ignored) {}
+            if (decoderThread.isAlive()) {
+                Log.e(TAG, "❌ Decoder thread STILL alive after 3s - force abandoning");
+            }
             decoderThread = null;
         }
-
-        releaseDecoder();
 
         if (surface != null) {
             surface.release();

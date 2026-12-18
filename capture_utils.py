@@ -5,8 +5,8 @@ Autor: Claude Code
 Fecha: 2025-10-19
 """
 
-import subprocess
 import os
+import subprocess
 import sys
 from datetime import datetime
 from pathlib import Path
@@ -31,52 +31,60 @@ class ADBHelper:
     """Helper para operaciones ADB"""
 
     def __init__(self):
-        self.adb_path = self._find_adb()
+        # Hardcode correct path to avoid any "d:adb tools" in window titles
+        self.adb_path = r"C:\Users\lalo\AppData\Local\Android\Sdk\platform-tools\adb.exe"
         self.img_dir = Path("D:/img")
         self.img_dir.mkdir(parents=True, exist_ok=True)
 
     def _find_adb(self) -> str:
-        """Encuentra la ruta de ADB"""
-        # Rutas comunes de ADB en Windows
+        """Encuentra la ruta de ADB - always prefer SDK path over D:\adb to avoid flashing 'd:adb tools' title"""
+        # Check lalo path first (correct for this machine)
+        lalo_path = r"C:\Users\lalo\AppData\Local\Android\Sdk\platform-tools\adb.exe"
+        if os.path.exists(lalo_path):
+            return lalo_path
+
         possible_paths = [
-            r"D:\adb\platform-tools\adb.exe",  # Instalacion automatica
-            r"C:\Users\eduar\AppData\Local\Android\Sdk\platform-tools\adb.exe",
             r"C:\Android\sdk\platform-tools\adb.exe",
             r"C:\Program Files (x86)\Android\android-sdk\platform-tools\adb.exe",
         ]
 
-        # Intentar encontrar en PATH
-        try:
-            result = subprocess.run(["where", "adb"], capture_output=True, text=True)
-            if result.returncode == 0:
-                return result.stdout.strip().split('\n')[0]
-        except:
-            pass
-
-        # Buscar en rutas comunes
         for path in possible_paths:
             if os.path.exists(path):
                 return path
 
-        # Si no encuentra, asumir que está en PATH
+        # Try PATH (hidden) - but skip if it returns D:\adb
+        try:
+            flags = subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0
+            result = subprocess.run(["where", "adb"], capture_output=True, text=True, creationflags=flags)
+            if result.returncode == 0:
+                p = result.stdout.strip().split('\n')[0]
+                if os.path.exists(p) and "d:\\adb" not in p.lower() and "d:/adb" not in p.lower():
+                    return p
+        except:
+            pass
+
+        # No more D:\adb - to prevent "d:adb tools" in any window title
         return "adb"
 
     def run_command(self, args: list, timeout: int = 30) -> Tuple[bool, str, str]:
         """
-        Ejecuta un comando ADB
-
-        Returns:
-            Tuple[bool, str, str]: (success, stdout, stderr)
+        Ejecuta un comando ADB (always hidden on Windows)
         """
         try:
             cmd = [self.adb_path] + args
+            flags = subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0
+            si = subprocess.STARTUPINFO()
+            si.dwFlags |= subprocess.STARTF_USESHOWWINDOW
+            si.wShowWindow = 0  # SW_HIDE
             result = subprocess.run(
                 cmd,
                 capture_output=True,
                 text=True,
                 timeout=timeout,
                 encoding='utf-8',
-                errors='replace'
+                errors='replace',
+                creationflags=flags,
+                startupinfo=si
             )
 
             success = result.returncode == 0

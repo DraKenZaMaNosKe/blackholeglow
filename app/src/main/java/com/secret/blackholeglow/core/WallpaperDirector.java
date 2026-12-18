@@ -344,7 +344,10 @@ public class WallpaperDirector implements GLSurfaceView.Renderer {
 
             boolean sceneRunning = modeController.isWallpaperMode()
                     && sceneFactory != null && sceneFactory.hasCurrentScene();
-            boolean shouldBeActive = musicActive || recentActivity || loading || transitioning || sceneRunning;
+            boolean sceneNeedsActiveFPS = sceneRunning
+                    && sceneFactory.getCurrentScene() != null
+                    && sceneFactory.getCurrentScene().needsActiveFPS();
+            boolean shouldBeActive = musicActive || recentActivity || loading || transitioning || sceneNeedsActiveFPS;
 
             if (shouldBeActive && isIdle) {
                 isIdle = false;

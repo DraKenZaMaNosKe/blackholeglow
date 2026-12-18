@@ -339,6 +339,16 @@ public abstract class WallpaperScene implements Disposable {
         return isLoaded && !isDisposed;
     }
 
+    /**
+     * Whether this scene needs active FPS (30) or can run at idle FPS (15).
+     * Video scenes and complex animations should return true.
+     * Static image scenes should return false to save CPU/battery.
+     * @return true if scene needs 30 FPS, false if 15 FPS is enough
+     */
+    public boolean needsActiveFPS() {
+        return true; // Default: assume active FPS needed
+    }
+
     public boolean isPaused() {
         return isPaused;
     }

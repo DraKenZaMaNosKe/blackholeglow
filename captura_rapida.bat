@@ -6,7 +6,10 @@ REM =========================================================================
 
 setlocal enabledelayedexpansion
 
-set "ADB=C:\Users\eduar\AppData\Local\Android\Sdk\platform-tools\adb.exe"
+title Blackhole Captura (silencioso)
+set "ADB=C:\Users\lalo\AppData\Local\Android\Sdk\platform-tools\adb.exe"
+set "PATH=%~dp0platform-tools;%PATH%" 2>nul
+set "PATH=C:\Users\lalo\AppData\Local\Android\Sdk\platform-tools;%PATH%"
 set "IMG_DIR=D:\img"
 
 REM Generar timestamp único
@@ -16,8 +19,8 @@ set TIMESTAMP=%datetime:~0,8%_%datetime:~8,6%
 echo [96m📸 Captura Rapida - Black Hole Glow[0m
 echo.
 
-REM Verificar dispositivo
-"%ADB%" devices | findstr /r "device$" >nul
+REM Verificar dispositivo (oculto)
+powershell -NoProfile -WindowStyle Hidden -Command "& { & '%ADB%' devices }" | findstr /r "device$" >nul
 if errorlevel 1 (
     echo [91mERROR: Sin dispositivo conectado[0m
     pause
@@ -29,9 +32,9 @@ if not exist "%IMG_DIR%" mkdir "%IMG_DIR%"
 
 REM Captura única
 echo [93mCapturando...[0m
-"%ADB%" shell screencap -p /sdcard/screenshot_temp.png
-"%ADB%" pull /sdcard/screenshot_temp.png "%IMG_DIR%\blackhole_%TIMESTAMP%.png"
-"%ADB%" shell rm /sdcard/screenshot_temp.png
+powershell -NoProfile -WindowStyle Hidden -Command "& { & '%ADB%' shell screencap -p /sdcard/screenshot_temp.png }"
+powershell -NoProfile -WindowStyle Hidden -Command "& { & '%ADB%' pull /sdcard/screenshot_temp.png '%IMG_DIR%\blackhole_%TIMESTAMP%.png' }"
+powershell -NoProfile -WindowStyle Hidden -Command "& { & '%ADB%' shell rm /sdcard/screenshot_temp.png }"
 
 echo [92m✓ Guardado en: D:\img\blackhole_%TIMESTAMP%.png[0m
 echo.

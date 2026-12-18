@@ -1267,6 +1267,11 @@ public abstract class BaseParallaxScene extends WallpaperScene {
     }
 
     @Override
+    public boolean needsActiveFPS() {
+        return false; // Static image scenes run fine at 15 FPS
+    }
+
+    @Override
     protected void releaseSceneResources() {
         Log.d(TAG, "🗑️ Liberando recursos " + getName() + "...");
 
